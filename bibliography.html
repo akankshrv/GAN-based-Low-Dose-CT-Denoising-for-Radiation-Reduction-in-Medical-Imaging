@@ -93,7 +93,7 @@
         }
 
         .reference-list li {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             padding-left: 5px;
         }
 
@@ -104,6 +104,20 @@
 
         .reference-list a:hover {
             text-decoration: underline;
+        }
+
+        .synopsis {
+            font-size: 0.95rem;
+            color: #444;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .reliability {
+            font-size: 0.95rem;
+            color: #006400;
+            margin-top: 3px;
+            font-weight: 500;
         }
     </style>
 </head>
@@ -147,37 +161,59 @@
                 Q. Yang, P. Yan, Y. Zhang, H. Yu, Y. Shi, X. Mou, M. K. Kalra, Y. Zhang, L. Sun, and G. Wang,
                 “Low-Dose CT Image Denoising Using a Generative Adversarial Network With Wasserstein Distance and
                 Perceptual Loss,”
-                <em>IEEE Transactions on Medical Imaging</em>, vol. 37, no. 6, June 2018. DOI: <a href="https://ieeexplore.ieee.org/document/8340157">10.1109/TMI.2018.2827462</a>
+                <em>IEEE Transactions on Medical Imaging</em>, vol. 37, no. 6, June 2018. DOI:
+                <a href="https://ieeexplore.ieee.org/document/8340157">10.1109/TMI.2018.2827462</a>
+                <div class="synopsis">Proposes WGAN with VGG perceptual loss for sharper LDCT denoising; validated on
+                    Mayo Clinic datasets.</div>
+                <div class="reliability">Highly reliable, well-cited foundational work in medical imaging GANs.</div>
             </li>
 
             <li>
                 Z. Huang, J. Zhang, Y. Zhang, and H. Shan,
                 “DU-GAN: Generative Adversarial Networks With Dual-Domain U-Net-Based Discriminators for Low-Dose CT
                 Denoising,”
-                <em>IEEE Transactions on Medical Imaging Instrumentation and Measurement</em>, vol. 71, 2022. DOI: <a
-                    href="https://ieeexplore.ieee.org/document/9617604">10.1109/TIM.2021.3128703</a>
+                <em>IEEE Transactions on Medical Imaging Instrumentation and Measurement</em>, vol. 71, 2022. DOI:
+                <a href="https://ieeexplore.ieee.org/document/9617604">10.1109/TIM.2021.3128703</a>
+                <div class="synopsis">Introduces dual-domain U-Net discriminators (image + frequency) to better preserve
+                    details and edges in LDCT denoising.</div>
+                <div class="reliability">Strong and reliable; published in a high-impact IEEE journal with rigorous
+                    evaluation.</div>
             </li>
 
             <li>
                 X. Zhang,
                 “A Dual Regression Scheme to Improve GAN in Low-Dose CT Scan Restoration,”
-                <em>2022 International Conference on Big Data, Information and Computer Network (BDICN)</em>. DOI: <a
-                    href="https://ieeexplore.ieee.org/document/9758446">10.1109/BDICN55575.2022.00142</a>
+                <em>2022 International Conference on Big Data, Information and Computer Network (BDICN)</em>. DOI:
+                <a href="https://ieeexplore.ieee.org/document/9758446">10.1109/BDICN55575.2022.00142</a>
+                <div class="synopsis">Adds a dual regression cycle (LDCT→NDCT→LDCT) to ensure consistency and reduce
+                    fake structures in GAN restoration.</div>
+                <div class="reliability">Reliable as a peer-reviewed conference paper, but less validated than journal
+                    publications.</div>
             </li>
 
             <li>
                 Aniket A. Tolpadi, Johanna Luitjens, Felix G. Gassert, Xiaojuan Li, Thomas M. Link, Sharmila Majumdar,
                 and Valentina Pedoia,
                 “Synthetic Inflammation Imaging with PatchGAN Deep Learning Networks,”
-                <em>Bioengineering</em>, 2023. DOI: <a href="https://doi.org/10.3390/bioengineering10050516"
+                <em>Bioengineering</em>, 2023. DOI:
+                <a href="https://doi.org/10.3390/bioengineering10050516"
                     target="_blank">https://doi.org/10.3390/bioengineering10050516</a>
+                <div class="synopsis">Uses a U-Net generator with PatchGAN discriminator to synthesize inflammation
+                    imaging patterns, preserving local anatomy.</div>
+                <div class="reliability">Promising but experimental; reliability depends on further clinical validation.
+                </div>
             </li>
 
             <li>
                 Meng Li, William Hsu, Xiaodong Xie, Jason Cong, Wen Gao,
                 “SACNN: Self-Attention Convolutional Neural Network for Low-Dose CT Denoising With Self-Supervised
                 Perceptual Loss Network,”
-                <em>IEEE Transactions on Medical Imaging</em>,vol. 39, July 2020. DOI: <a href="http://ieeexplore.ieee.org/document/8964295">10.1109/TMI.2020.2968472</a>
+                <em>IEEE Transactions on Medical Imaging</em>, vol. 39, July 2020. DOI:
+                <a href="http://ieeexplore.ieee.org/document/8964295">10.1109/TMI.2020.2968472</a>
+                <div class="synopsis">Proposes SACNN with perceptual loss to capture long-range dependencies and prevent
+                    oversmoothing in LDCT denoising.</div>
+                <div class="reliability">Very reliable; IEEE TMI publication with validated benchmarks on LDCT datasets.
+                </div>
             </li>
         </ol>
     </section>
