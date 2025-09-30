@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LDCT Denoising Quiz</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+            background: url('images/background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(244, 247, 248, 0.85);
+            z-index: -1;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        .nav-link.active {
+      font-weight: 600;
+      color: #ffc107 !important;
+      position: relative;
+    }
+
+    .nav-link.active::after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 2px;
+      background-color: #ffc107;
+      margin-top: 3px;
+      border-radius: 2px;
+    }
+        .hero {
+            background: linear-gradient(135deg, rgba(78, 84, 200, 0.9), rgba(143, 148, 251, 0.9));
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .content {
+            max-width: 950px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px 30px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            margin-bottom: 60px;
+        }
+
+        .content h2 {
+            font-weight: 700;
+            color: #4e54c8;
+            margin-bottom: 20px;
+        }
+
+        .quiz-question {
+            margin-bottom: 25px;
+        }
+
+        .quiz-question h5 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .score-box {
+            background: linear-gradient(135deg, #4e54c8, #8f94fb);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .score-box span {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 15px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">LDCT Tutorial</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Introduction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="problem.html">Problem Statement</a></li>
+                    <li class="nav-item"><a class="nav-link" href="traditional.html">Traditional Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gan.html">GAN</a></li>
+                    <li class="nav-item"><a class="nav-link" href="methods.html">Proposed Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="algorithms.html">Algorithms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="bibliography.html">Bibliography</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="quiz.html">Quiz</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>LDCT Denoising Quiz</h1>
+        <p>Test your understanding of GAN-based methods for Low-Dose CT denoising</p>
+    </section>
+
+    <!-- Quiz Content -->
+    <section class="content">
+        <div id="result"></div>
+
+        <h2>Multiple Choice Questions</h2>
+
+        <form id="quizForm">
+            <div class="quiz-question">
+                <h5>1. What is the main drawback of Low-Dose CT (LDCT)?</h5>
+                <div><input type="radio" name="q1" value="a"> High radiation dose</div>
+                <div><input type="radio" name="q1" value="b"> Contains strong noise and artifacts</div>
+                <div><input type="radio" name="q1" value="c"> Takes longer to acquire</div>
+                <div><input type="radio" name="q1" value="d"> Expensive</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>2. What is the role of the Generator in a GAN?</h5>
+                <div><input type="radio" name="q2" value="a"> Distinguishes real from fake images</div>
+                <div><input type="radio" name="q2" value="b"> Produces denoised NDCT-like images</div>
+                <div><input type="radio" name="q2" value="c"> Adds noise to CT scans</div>
+                <div><input type="radio" name="q2" value="d"> Performs Fourier transforms</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>3. Why is MSE loss alone not ideal for CT denoising?</h5>
+                <div><input type="radio" name="q3" value="a"> It ignores human perception and oversmooths images</div>
+                <div><input type="radio" name="q3" value="b"> It produces high-frequency artifacts</div>
+                <div><input type="radio" name="q3" value="c"> It increases radiation dose</div>
+                <div><input type="radio" name="q3" value="d"> It requires Fourier transforms</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>4. Which GAN variant uses perceptual loss with a VGG network?</h5>
+                <div><input type="radio" name="q4" value="a"> Dual Regression GAN</div>
+                <div><input type="radio" name="q4" value="b"> DU-GAN</div>
+                <div><input type="radio" name="q4" value="c"> WGAN + Perceptual Loss</div>
+                <div><input type="radio" name="q4" value="d"> Vanilla GAN</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>5. What does cycle consistency in Dual Regression GAN enforce?</h5>
+                <div><input type="radio" name="q5" value="a"> FFT(x) = FFT(z)</div>
+                <div><input type="radio" name="q5" value="b"> LDCT ≈ reconstructed LDCT</div>
+                <div><input type="radio" name="q5" value="c"> Generator outputs random noise</div>
+                <div><input type="radio" name="q5" value="d"> Discriminator accuracy is 100%</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>6. In DU-GAN, what does the frequency-domain discriminator focus on?</h5>
+                <div><input type="radio" name="q6" value="a"> Global anatomical structure</div>
+                <div><input type="radio" name="q6" value="b"> Patient radiation dose</div>
+                <div><input type="radio" name="q6" value="c"> High-frequency details and edges</div>
+                <div><input type="radio" name="q6" value="d"> Perceptual similarity</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>7. What is FFT used for in DU-GAN?</h5>
+                <div><input type="radio" name="q7" value="a"> Reducing image resolution</div>
+                <div><input type="radio" name="q7" value="b"> Converting images to frequency domain</div>
+                <div><input type="radio" name="q7" value="c"> Computing pixel intensity histograms</div>
+                <div><input type="radio" name="q7" value="d"> Training the VGG network</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>8. Which method alternates between forward (LDCT→NDCT) and backward (NDCT→LDCT) mappings?</h5>
+                <div><input type="radio" name="q8" value="a"> DU-GAN</div>
+                <div><input type="radio" name="q8" value="b"> WGAN + Perceptual Loss</div>
+                <div><input type="radio" name="q8" value="c"> Dual Regression GAN</div>
+                <div><input type="radio" name="q8" value="d"> Iterative Reconstruction</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>9. What is the purpose of perceptual loss?</h5>
+                <div><input type="radio" name="q9" value="a"> Reduce computation time</div>
+                <div><input type="radio" name="q9" value="b"> Match high-level features between generated and real
+                    images</div>
+                <div><input type="radio" name="q9" value="c"> Improve Fourier transform accuracy</div>
+                <div><input type="radio" name="q9" value="d"> Increase pixel intensity</div>
+            </div>
+
+            <div class="quiz-question">
+                <h5>10. Which traditional denoising method groups similar patches for block processing?</h5>
+                <div><input type="radio" name="q10" value="a"> Non-Local Means (NLM)</div>
+                <div><input type="radio" name="q10" value="b"> BM3D</div>
+                <div><input type="radio" name="q10" value="c"> K-SVD</div>
+                <div><input type="radio" name="q10" value="d"> Iterative Reconstruction</div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary">Submit Quiz</button>
+            </div>
+        </form>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const answers = {
+            q1: { ans: "b", text: "Contains strong noise and artifacts" },
+            q2: { ans: "b", text: "Produces denoised NDCT-like images" },
+            q3: { ans: "a", text: "It ignores human perception and oversmooths images" },
+            q4: { ans: "c", text: "WGAN + Perceptual Loss" },
+            q5: { ans: "b", text: "LDCT ≈ reconstructed LDCT" },
+            q6: { ans: "c", text: "High-frequency details and edges" },
+            q7: { ans: "b", text: "Converting images to frequency domain" },
+            q8: { ans: "c", text: "Dual Regression GAN" },
+            q9: { ans: "b", text: "Match high-level features between generated and real images" },
+            q10: { ans: "b", text: "BM3D" }
+        };
+
+        document.getElementById("quizForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            let score = 0;
+
+            // Clear previous feedback
+            document.querySelectorAll(".feedback").forEach(f => f.remove());
+
+            for (let q in answers) {
+                const questionEl = document.querySelector(`input[name="${q}"]`).closest(".quiz-question");
+                const selected = document.querySelector(`input[name="${q}"]:checked`);
+                let feedback = document.createElement("div");
+                feedback.classList.add("feedback", "mt-2");
+
+                if (selected) {
+                    if (selected.value === answers[q].ans) {
+                        score++;
+                        feedback.innerHTML = `
+              <div class="alert alert-success p-2">
+                ✅ Correct! <br><strong>Answer:</strong> ${answers[q].text}
+              </div>`;
+                    } else {
+                        feedback.innerHTML = `
+              <div class="alert alert-danger p-2">
+                ❌ Wrong. <br><strong>Correct Answer:</strong> ${answers[q].text}
+              </div>`;
+                    }
+                } else {
+                    feedback.innerHTML = `
+            <div class="alert alert-warning p-2">
+              ⚠️ Not answered. <br><strong>Correct Answer:</strong> ${answers[q].text}
+            </div>`;
+                }
+
+                questionEl.appendChild(feedback);
+            }
+
+            // Show score at the very top
+            document.getElementById("result").innerHTML =
+                `<div class="score-box">Your Score: <span>${score}/10</span></div>`;
+
+            // Scroll smoothly to the score
+            document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    </script>
+</body>
+
+</html>

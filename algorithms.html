@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithms & Results - LDCT Denoising Tutorial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* General Body */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+            background: url('images/background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(244, 247, 248, 0.85);
+            z-index: -1;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar a.navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link.active {
+            font-weight: 600;
+            color: #ffc107 !important;
+            position: relative;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #ffc107;
+            margin-top: 3px;
+            border-radius: 2px;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, rgba(78, 84, 200, 0.9), rgba(143, 148, 251, 0.9));
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            margin-bottom: 50px;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        /* Content */
+        .content {
+            max-width: 950px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            line-height: 1.8;
+            margin-bottom: 60px;
+        }
+
+        .content h2 {
+            font-weight: 700;
+            color: #4e54c8;
+            margin-bottom: 20px;
+        }
+
+        .content h5 {
+            font-weight: 600;
+            margin-top: 20px;
+            color: #5f63ff;
+        }
+
+        /* Images */
+        .images img {
+            max-width: 400px;
+            border-radius: 20px;
+            margin: 20px 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .images img:hover {
+            transform: scale(1.07);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Audio */
+        .audio {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .audio audio {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            padding: 14px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #4e54c8;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9ff;
+        }
+
+        tr:hover {
+            background: #eef1ff;
+        }
+
+        .best {
+            background: #e0f7fa !important;
+            font-weight: 600;
+            color: #00796b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">LDCT Tutorial</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Introduction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="problem.html">Problem Statement</a></li>
+                    <li class="nav-item"><a class="nav-link" href="traditional.html">Traditional Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gan.html">GAN</a></li>
+                    <li class="nav-item"><a class="nav-link" href="methods.html">Proposed Methods</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="algorithms.html">Algorithms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="bibliography.html">Bibliography</a></li>
+                    <li class="nav-item"><a class="nav-link" href="quiz.html">Quiz</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>Algorithms & Results</h1>
+        <p>Detailed step-by-step training process, results, and comparisons</p>
+    </section>
+
+    <!-- Content -->
+    <section class="content">
+
+        <h2>1. WGAN (VGG) + perceptual loss</h2>
+        <div class="audio"><audio controls>
+                <source src="audio/wgan_algo.m4a" type="audio/mpeg">
+            </audio></div>
+        <h5>Algorithm</h5>
+        <p>Training a WGAN with perceptual loss for LDCT denoising involves adversarial learning while preserving important
+            structural features via VGG-19.</p>
+        
+        <ol>
+            <li>
+                <strong>Initialization:</strong>
+                <ul>
+                    <li>Set up Generator (G) and Discriminator (D).</li>
+                    <li>Load pre-trained VGG-19 (frozen) for perceptual loss.</li>
+                    <li>Set hyperparameters: learning rate, batch size, λ (WGAN), λ₁ (VGG loss).</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Preprocessing:</strong>
+                <ul>
+                    <li>Extract 64×64 LDCT/NDCT patches.</li>
+                    <li>Normalize pixel values.</li>
+                    <li>Duplicate grayscale to 3 channels for VGG input.</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Training Loop:</strong>
+                <ul>
+                    <li>
+                        <strong>Discriminator:</strong>
+                        <li>Compute Wasserstein loss with gradient penalty: <code>L<sub>D</sub> = -E[D(x)] + E[D(x̂)] + λ·GP</code>.</li>
+                        <li>Update Discriminator to better detect fake images.</li>
+                    </li>
+                    <li>
+                        <strong>Generator:</strong>
+                        <li>Compute adversarial loss: <code>L<sub>WGAN</sub> = -E[D(x̂)]</code> (to fool D).</li>
+                        <li>Compute perceptual loss: <code>L<sub>VGG</sub> = ||ϕ(x̂) − ϕ(x)||²</code> (to preserve important structures).</li>
+                        <li>Combine losses: <code>L<sub>G</sub> = L<sub>WGAN</sub> + λ₁·L<sub>VGG</sub></code> and update Generator.</li>
+                    </li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Stopping:</strong> Continue until adversarial and perceptual losses converge.
+            </li>
+        </ol>
+
+        <h5>Results</h5>
+        <div class="images text-center">
+            <img src="images/wgan_result1.png" alt="WGAN-VGG Result Image">
+        </div>
+        <p>Figure demonstrates the two attenuation liver lesions in the red and blue circles.(a)
+        Full Dose FBP. (b) Quarter Dose FBP. (c) DictRecon. (d) GAN. (e) CNN-MSE. (f) CNN-VGG. (g) WGAN. (h) WGAN-MSE. (i)
+        WGAN-VGG.</p>
+        
+
+        <h2>2. Dual Regression GAN</h2>
+        <div class="audio"><audio controls>
+                <source src="audio/dual_regression_algo.m4a" type="audio/mpeg">
+            </audio></div>
+        <h5>Algorithm</h5>
+        <ol>
+            <li>
+                <strong>Initialization</strong>:
+                Define two generators and a discriminator:
+                <ul>
+                    <li><strong>Forward Generator (G<sub>LD→ND</sub>)</strong>: Maps Low-Dose CT (LDCT) → Normal-Dose CT (NDCT).
+                    </li>
+                    <li><strong>Backward Generator (G<sub>ND→LD</sub>)</strong>: Maps NDCT → LDCT.</li>
+                    <li><strong>Discriminator (D)</strong>: Distinguishes real NDCT images from generated NDCT images.</li>
+                    <li>Set hyperparameters like learning rate, batch size, and weights for loss components.</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Preprocessing</strong>:
+                <ul>
+                    <li>Extract small image patches from paired LDCT and NDCT images.</li>
+                    <li>Normalize intensity values to a standard range (e.g., [0,1] or [-1,1]).</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Forward Pass</strong>:
+                <ul>
+                    <li>Input LDCT image to the forward generator <strong>G<sub>LD→ND</sub></strong>.</li>
+                    <li>Obtain a denoised NDCT-like output <em>x̂</em>.</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Backward Pass</strong>:
+                <ul>
+                    <li>Input generated NDCT image <em>x̂</em> to the backward generator <strong>G<sub>ND→LD</sub></strong>.
+                    </li>
+                    <li>Reconstruct the original LDCT image <em>ẑ</em>.</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Cycle Consistency</strong>:
+                <ul>
+                    <li>Ensure that applying both generators sequentially returns the original images:</li>
+                    <ul>
+                        <li>LDCT ≈ reconstructed LDCT: z ≈ G<sub>ND→LD</sub>(G<sub>LD→ND</sub>(z))</li>
+                        <li>NDCT ≈ reconstructed NDCT: x ≈ G<sub>LD→ND</sub>(G<sub>ND→LD</sub>(x))</li>
+                    </ul>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Loss Functions</strong>:
+                <ul>
+                    <li><strong>Adversarial Loss</strong>: Encourages generators to produce NDCT-like images that can fool the
+                        discriminator.</li>
+                    <li><strong>Cycle Consistency Loss</strong>: L1 loss between original and reconstructed images to maintain
+                        structural information.</li>
+                    <li><strong>Total Generator Loss</strong>: Combination of adversarial + λ * cycle consistency loss (λ is a
+                        weight hyperparameter).</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Training Loop</strong>:
+                <ul>
+                    <li>Update discriminator <strong>D</strong> to improve real vs generated NDCT discrimination.</li>
+                    <li>Update generators <strong>G<sub>LD→ND</sub></strong> and <strong>G<sub>ND→LD</sub></strong> using total
+                        generator loss.</li>
+                    <li>Iterate for multiple epochs until convergence.</li>
+                </ul>
+            </li>
+        </ol>
+
+        <h5>Results</h5>
+        <div class="images text-center">
+            <img src="images/dual_reg_baseline_result.png" alt="Baseline Result Image">
+            <p>Baseline Model Result</p>
+            <img src="images/dual_reg_result.png" alt="Dual Regression GAN Result Image">
+            <p>Dual Regression GAN Result</p>
+
+        </div>
+        
+        
+
+        <h2>3. DU-GAN (Dual-Domain GAN)</h2>
+        <div class="audio"><audio controls>
+                <source src="audio/dugan_algo.m4a" type="audio/mpeg">
+            </audio></div>
+        <h5>Algorithm</h5>
+        <ol>
+            <li>
+                <strong>Initialization</strong>:
+                <ul>
+                    <li><strong>Generator (G)</strong>: CNN-based denoiser that maps LDCT → NDCT.</li>
+                    <li><strong>Image-Domain Discriminator (D<sub>img</sub>)</strong>: U-Net discriminator operating on the
+                        image space to distinguish real vs generated NDCT.</li>
+                    <li><strong>Frequency-Domain Discriminator (D<sub>freq</sub>)</strong>: U-Net discriminator operating on
+                        Fourier-transformed images (FFT) to capture high-frequency details.</li>
+                    <li>Set loss weights: <strong>λ<sub>img</sub></strong>, <strong>λ<sub>freq</sub></strong>,
+                        <strong>λ<sub>perc</sub></strong> for image-domain, frequency-domain, and perceptual/feature losses.
+                    </li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Preprocessing</strong>:
+                <ul>
+                    <li>Extract paired patches from LDCT and NDCT images.</li>
+                    <li>Normalize intensity values and duplicate channels if required.</li>
+                    <li>Compute FFT (Fast Fourier Transform) of NDCT and generated images for frequency-domain evaluation.</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Training Loop</strong>:
+                <ul>
+                    <li><strong>Forward Pass:</strong> Generate denoised NDCT image <em>x̂</em> from LDCT using the generator.
+                    </li>
+        
+                    <li><strong>Discriminator Updates:</strong>
+                        <ul>
+                            <li><strong>Image-Domain Loss:</strong>
+                                <br>L<sub>Dimg</sub> = −E[D<sub>img</sub>(x)] + E[D<sub>img</sub>(x̂)], here E is expectation (the statistical expected value).
+                                <br>Encourages D<sub>img</sub> to distinguish real NDCT from generated images.
+                            </li>
+                            <li><strong>Frequency-Domain Loss:</strong>
+                                <br>L<sub>Dfreq</sub> = −E[D<sub>freq</sub>(FFT(x))] + E[D<sub>freq</sub>(FFT(x̂))], here E is expectation (the statistical expected value)
+                                <br>Encourages D<sub>freq</sub> to capture high-frequency discrepancies.
+                            </li>
+                        </ul>
+                    </li>
+        
+                    <li><strong>Generator Update:</strong>
+                        <ul>
+                            <li><strong>Adversarial Loss:</strong>
+                                <br>L<sub>adv</sub> = −E[D<sub>img</sub>(x̂)] − E[D<sub>freq</sub>(FFT(x̂))] , here E is expectation (the statistical expected value)
+                                <br>Generator tries to fool both discriminators.
+                            </li>
+                            <li><strong>Perceptual/Feature Loss:</strong>
+                                <br>L<sub>perc</sub> = ||ϕ(x̂) − ϕ(x)||<sup>2</sup>
+                                <br>Ensures semantic similarity using a pretrained network (e.g., VGG).
+                            </li>
+                            <li><strong>Total Generator Loss:</strong>
+                                <br>L<sub>G</sub> = L<sub>adv</sub> + λ<sub>perc</sub> * L<sub>perc</sub>
+                            </li>
+                        </ul>
+                    </li>
+        
+                    <li>Update generator G parameters based on total loss.</li>
+                </ul>
+            </li>
+        
+            <li>
+                <strong>Stopping Criteria</strong>:
+                <ul>
+                    <li>Train until both discriminators converge, and generator produces high-quality NDCT outputs.</li>
+                </ul>
+            </li>
+        </ol>
+      
+        <h5>Results</h5>
+        <img src="images/Du_gan_result.png" alt="DU GAN Result Image" style="max-width: 850px;">
+        <p>Transverse neck CT images from the Mayo-10%: (a) LDCT, (b) NDCT, (c) RED-CNN, (d) WGAN-VGG, (e) CPCE-2D, (f) Q-AE, (g)
+        CNCL, and (h) DU-GAN (ours). Zoomed ROI of the red rectangle is shown in the second row. Red arrow indicates bone area, while green arrow indicates a small structure.</p>
+        
+        
+
+        <h2>Comparison</h2>
+        <div class="audio"><audio controls>
+                <source src="audio/comparison.m4a" type="audio/mpeg">
+            </audio></div>
+        <table>
+            <tr>
+                <th>Method</th>
+                <th>Strengths</th>
+                <th>Limitations</th>
+            </tr>
+            <tr>
+                <td><strong>WGAN-VGG</strong></td>
+                <td>Sharp, stable training, perceptual detail preserved.</td>
+                <td>Risk of hallucinations, limited domain focus.</td>
+            </tr>
+            <tr>
+                <td><strong>DR-GAN</strong></td>
+                <td>Ensures anatomical consistency, clinically safer.</td>
+                <td>Smoother outputs, complex dual-generator training.</td>
+            </tr>
+            <tr class="best">
+                <td><strong>DU-GAN</strong></td>
+                <td>Best for detail/edge preservation, dual-domain learning.</td>
+                <td>Heavy GPU usage, training harder to stabilize.</td>
+            </tr>
+        </table>
+        
+
+        <h2>Final Results & Conclusion</h2>
+        <div class="audio"><audio controls>
+                <source src="audio/conclusion.m4a" type="audio/mpeg">
+            </audio></div>
+        <p>
+            - <strong>WGAN-VGG</strong> laid the foundation by showing perceptual loss + WGAN improves sharpness but
+            risks false details. <br>
+            - <strong>DR-GAN</strong> improved safety with cycle-consistency, making it reliable for clinical diagnosis
+            but with smoother images. <br>
+            - <strong>DU-GAN</strong> gave the best balance by integrating dual discriminators, capturing both structure
+            and frequency information. <br><br>
+             Overall, <strong>DU-GAN</strong> is the most effective for <strong>visual sharpness and realism</strong>, while
+            <strong>DR-GAN</strong> is best when <strong>clinical safety</strong> (no fake lesions) is the priority.
+        </p>
+
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

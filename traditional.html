@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traditional Methods - LDCT Denoising Tutorial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* General Body */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+            background: url('images/background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+            position: relative;
+            margin: 0;
+            padding: 0;
+        }
+    
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(244, 247, 248, 0.85);
+            z-index: -1;
+        }
+    
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+    
+        .nav-link.active {
+            font-weight: 600;
+            color: #ffc107 !important;
+            position: relative;
+        }
+    
+        .nav-link.active::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #ffc107;
+            margin-top: 3px;
+            border-radius: 2px;
+        }
+    
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(78, 84, 200, 0.9), rgba(143, 148, 251, 0.9));
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            margin-bottom: 50px;
+        }
+    
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+    
+        .hero p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            max-width: 850px;
+            margin: auto;
+        }
+    
+        /* Content Section */
+        .content {
+            max-width: 950px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 50px 40px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            line-height: 1.8;
+            margin-bottom: 60px;
+            text-align: justify;
+        }
+    
+        .accordion-button {
+            font-weight: 600;
+            color: #4e54c8;
+            letter-spacing: 0.5px;
+        }
+    
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+    
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+    
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        }
+    
+        .card-body h5 {
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+    
+        .card-body p,
+        .card-body ul {
+            font-size: 1.1rem;
+            color: #444;
+        }
+    
+        .card-body ul li {
+            margin-bottom: 8px;
+        }
+    
+        /* Images */
+        .images img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            margin-bottom: 25px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+    
+        .images img:hover {
+            transform: scale(1.07);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+    
+        /* Audio */
+        .audio audio {
+            width: 100%;
+            max-width: 650px;
+            outline: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+    
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+    
+            .hero p {
+                font-size: 1.1rem;
+            }
+    
+            .content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html"><strong>LDCT Tutorial</strong></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Introduction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="problem.html">Problem Statement</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="traditional.html">Traditional Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gan.html">GAN</a></li>
+                    <li class="nav-item"><a class="nav-link" href="methods.html">Proposed Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="algorithms.html">Algorithms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="bibliography.html">Bibliography</a></li>
+                    <li class="nav-item"><a class="nav-link" href="quiz.html">Quiz</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Traditional Methods</h1>
+        <p>FBP, Iterative Reconstruction, Image-Domain Denoising</p>
+    </section>
+
+    <!-- Content Section -->
+    <section class="content">
+        <div class="accordion" id="methodsAccordion">
+
+            <!-- FBP -->
+            <!-- FBP -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingFBP">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFBP"
+                        aria-expanded="false" aria-controls="collapseFBP">
+                        Filtered Backprojection (FBP)
+                    </button>
+                </h2>
+                <div id="collapseFBP" class="accordion-collapse collapse" aria-labelledby="headingFBP"
+                    data-bs-parent="#methodsAccordion">
+                    <div class="accordion-body">
+                        <div class="audio text-center">
+                            <audio controls>
+                                <source src="audio/fbp.m4a" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        <!-- How it works card -->
+                        <div class="card mb-3" style="background-color: #d1e7dd;">
+                            <div class="card-body">
+                                <h5 class="card-title">How it works:</h5>
+                                <p>FBP is a classic CT reconstruction method that converts raw X-ray projections into a 2D image.
+                                    The process involves two main steps:</p>
+                                <ul>
+                                    <li><strong>Filtering step:</strong> Each projection from the CT scanner is convolved with a
+                                        high-pass filter (e.g., Ram-Lak, Shepp–Logan) to enhance fine details and edges.</li>
+                                    <li><strong>Back-projection step:</strong> The filtered projections are “smeared” back across
+                                        the image space along their original angles and summed together to form the final CT image.
+                                    </li>
+                                </ul>
+                                <p>This method is simple and fast, but sensitive to noise, especially in low-dose scans.</p>
+                            </div>
+                        </div>
+            
+                        <!-- Limitations card -->
+                        <div class="card mb-3" style="background-color: #f8d7da;">
+                            <div class="card-body">
+                                <h5 class="card-title">Limitations:</h5>
+                                <ul>
+                                    <li>Highly sensitive to noise in low-dose scans, producing streak artifacts.</li>
+                                    <li>Cannot adaptively reduce noise based on dose or patient anatomy.</li>
+                                    <li>May fail to preserve subtle structures in low-quality projections.</li>
+                                </ul>
+                            </div>
+                        </div>
+            
+                        <!-- Audio -->
+                        
+            
+                        <!-- Images -->
+                        <div class="images text-center">
+                            <img src="images/fbp1.gif" alt="FBP Step Illustration">
+                            <p style="text-align: justify;">Figure shows the step-by-step progress of CT image reconstruction using filtered back projection.
+                            As projection angles increase from 0° to 180°, the image gradually sharpens from blurry streaks into a clear diagnostic
+                            CT slice.</p>
+                            <img src="images/fbp2.jpeg" alt="FBP Low Dose Example">
+                            <p style="text-align: justify;">Figure compares CT reconstruction methods: the original object, a sharp result with filtered back projection, and a blurred
+                            result with unfiltered back projection.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- IR -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingIR">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseIR" aria-expanded="false" aria-controls="collapseIR">
+                        Iterative Reconstruction (IR)
+                    </button>
+                </h2>
+                <div id="collapseIR" class="accordion-collapse collapse" aria-labelledby="headingIR"
+                    data-bs-parent="#methodsAccordion">
+                    <div class="accordion-body">
+                        <div class="audio text-center">
+                            <audio controls>
+                                <source src="audio/ir.m4a" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        <!-- How it works card -->
+                        <div class="card mb-3" style="background-color: #d1e7dd;">
+                            <div class="card-body">
+                                <h5 class="card-title">How it works:</h5>
+                                <p>Instead of reconstructing the image in one step, IR guesses the image and improves it
+                                    iteratively until it matches:</p>
+                                <ul>
+                                    <li>The scanner’s measured data (X-ray projections).</li>
+                                    <li>Some priors about medical images (smooth areas, sharp edges, sparse structures).
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Limitations card -->
+                        <div class="card mb-3" style="background-color: #f8d7da;">
+                            <div class="card-body">
+                                <h5 class="card-title">Limitations:</h5>
+                                <ul>
+                                    <li>Requires many iterations of forward/back-projection (thousands per scan).</li>
+                                    <li>Choice of regularization parameter λ is critical: too strong → oversmoothing,
+                                        too weak → noisy.</li>
+                                    <li>Long reconstruction times reduce throughput in hospitals.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Audio -->
+                        
+
+                        <!-- Images -->
+                        <div class="images text-center">
+                            <img src="images/IR1.jpg" alt="IR Iterative Step">
+                            <p>Figure illustrates the iterative reconstruction (IR) process in CT</p>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+           
+            <!-- Image-Domain Denoising -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="headingImageD">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapseImageD" aria-expanded="false" aria-controls="collapseImageD">
+                        Image-Domain Denoising
+                    </button>
+                </h2>
+                <div id="collapseImageD" class="accordion-collapse collapse" aria-labelledby="headingImageD"
+                    data-bs-parent="#methodsAccordion">
+                    <div class="accordion-body">
+                        <div class="audio text-center">
+                            <audio controls>
+                                <source src="audio/bm3d.m4a" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                        <!-- How it works card -->
+                        <div class="card mb-3" style="background-color: #d1e7dd;">
+                            <div class="card-body">
+                                <h5 class="card-title">How it works:</h5>
+                                <p>Applied after LDCT reconstruction, image-domain denoising reduces noise directly in the image. It
+                                    works by comparing small patches in the image, identifying similar structures, and smoothing out
+                                    noise while preserving important details.</p>
+                                <p><strong>Popular methods:</strong></p>
+                                <ul>
+                                    <li><strong>Non-Local Means (NLM):</strong> Averages similar patches.</li>
+                                    <li><strong>K-SVD (Sparse Coding):</strong> Reconstructs patches using key “dictionary”
+                                        components.</li>
+                                    <li><strong>BM3D:</strong> Groups similar patches and denoises them together in a transformed
+                                        domain.</li>
+                                </ul>
+                            </div>
+                        </div>
+            
+                        <!-- Limitations card -->
+                        <div class="card mb-3" style="background-color: #f8d7da;">
+                            <div class="card-body">
+                                <h5 class="card-title">Limitations:</h5>
+                                <ul>
+                                    <li>Can blur fine details (oversmoothing).</li>
+                                    <li>May produce blocky or patchy artifacts.</li>
+                                    <li>Effectiveness depends on patch selection and similarity metrics.</li>
+                                </ul>
+                            </div>
+                        </div>
+            
+                        <!-- Audio -->
+                        
+                        <!-- Images -->
+                        <div class="images text-center">
+                            <img src="images/BM3D.png" alt="NLM Example">
+                            <p style="text-align: justify;">Figure illustrates BM3D denoising process, where noisy images are cleaned through block matching, 3D transforms, thresholding, and Wiener
+                            filtering.</p>
+                            <img src="images/BM3D2.png" alt="BM3D Example">
+                            <p>Figure illustrates a noisy dental X-ray with a clearer version produced using the BM3D denoising algorithm</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                        
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

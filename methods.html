@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Methods & Architecture - LDCT Denoising Tutorial</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+            background: url('images/background.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #333;
+            position: relative;
+            margin: 0;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(244, 247, 248, 0.85);
+            z-index: -1;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-link.active {
+            font-weight: 600;
+            color: #ffc107 !important;
+            position: relative;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: #ffc107;
+            margin-top: 3px;
+            border-radius: 2px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(78, 84, 200, 0.9), rgba(143, 148, 251, 0.9));
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            border-radius: 0 0 25px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            margin-bottom: 50px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .content {
+            max-width: 950px;
+            margin: auto;
+            line-height: 1.8;
+            margin-bottom: 60px;
+        }
+
+        .accordion-button {
+            background-color: #4e54c8;
+            color: white;
+            font-weight: 600;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background-color: #6c63ff;
+            color: white;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+
+        .accordion-body {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+            margin-bottom: 25px;
+        }
+
+        .accordion-body h5 {
+            color: #4e54c8;
+            margin-top: 15px;
+            font-weight: 700;
+        }
+
+        .accordion-body ul li {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .images img {
+            max-width: 400px;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            margin-bottom: 20px;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .images img:hover {
+            transform: scale(1.07);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .audio audio {
+            width: 100%;
+            max-width: 650px;
+            outline: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .accordion-body {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html"><strong>LDCT Tutorial</strong></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Introduction</a></li>
+                    <li class="nav-item"><a class="nav-link" href="problem.html">Problem Statement</a></li>
+                    <li class="nav-item"><a class="nav-link" href="traditional.html">Traditional Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gan.html">GAN</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="methods.html">Proposed Methods</a></li>
+                    <li class="nav-item"><a class="nav-link" href="algorithms.html">Algorithms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="bibliography.html">Bibliography</a></li>
+                    <li class="nav-item"><a class="nav-link" href="quiz.html">Quiz</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Methods & Architectures</h1>
+        <p>Advanced GAN-based approaches and their architectures for LDCT Denoising</p>
+    </section>
+
+    <!-- Content Section -->
+    <section class="content">
+
+        <div class="accordion" id="ganAccordion">
+
+            <!-- WGAN -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="wganHeading">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#wganCollapse">
+                        1. WGAN + Perceptual Loss
+                    </button>
+                </h2>
+                <div id="wganCollapse" class="accordion-collapse collapse show" data-bs-parent="#ganAccordion">
+                    <div class="accordion-body">
+                        <div class="audio text-center">
+                            <audio controls>
+                                <source src="audio/wgan_method.m4a" type="audio/mpeg">
+                            </audio>
+                        </div>
+                        <h5>Core Concept</h5>
+                        <p>Combines WGAN for stable distribution mapping and perceptual loss to preserve image textures.
+                        </p>
+
+                        <h5>Architecture</h5>
+                        <img src="images/wgan_architecture.png" alt="WGAN Architecture">
+                        <p style="text-align: center;"><strong>Generator + Critic with VGG-19 features for perceptual loss </strong></p>
+                        <ul>
+                            <li><strong>Generator:</strong> A CNN with 8 convolutional layers (3×3 filters), 32 filters in the first 7 layers,
+                                ReLU activations, and 1 output layer for denoised CT patches.</li>
+                            <li><strong>Discriminator:</strong> A CNN with 6 convolutional layers (3×3 filters), increasing filters (64 → 128 →
+                                256), followed by 2 fully connected layers (1024 → 1).</li>
+                            <li><strong>Loss Function:</strong> Combines Wasserstein adversarial loss with VGG-based perceptual loss for
+                                sharper, more realistic images.</li>
+                            <li><strong>Perceptual Module:</strong> Uses pre-trained VGG-19 (16th conv layer) to compare deep features between
+                                denoised and NDCT images.</li>
+                            <li><strong>Input/Output:</strong> Input = LDCT patches (64×64), Output = denoised patches resembling NDCT.</li>
+                            <li><strong>Training:</strong> Adam optimizer, learning rate = 1e-5, dataset = Mayo Clinic LDCT challenge, batch
+                                size = 128.</li>
+                        </ul>
+                        
+                       
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dual Regression GAN -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="drganHeading">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#drganCollapse">
+                        2. Dual Regression GAN
+                    </button>
+                </h2>
+                <div id="drganCollapse" class="accordion-collapse collapse" data-bs-parent="#ganAccordion">
+                    <div class="accordion-body">
+                        <div class="audio text-center">
+                            <audio controls>
+                                <source src="audio/dual_reg_method.m4a" type="audio/mpeg">
+                            </audio>
+                        </div>
+                        <h5>Core Concept</h5>
+                        <p>Enforces cycle consistency: LDCT→NDCT (primal) and NDCT→LDCT (dual) for accurate denoising.
+                        </p>
+
+                        <h5>Architecture</h5>
+                        <img src="images/dual_regression.png" alt="Dual Regression GAN Diagram" style="max-width: 400px; display: block; margin: 0 auto;">
+                        <p style="text-align: center;"><strong> Architecture of Dual Regression GAN</strong></p>
+                        <ul>
+                            <li><strong>Dual-Generator System:</strong> Includes a forward generator (LDCT to NDCT) and a backward generator
+                                (NDCT to LDCT).</li>
+                            <li><strong>Cycle Consistency:</strong> Ensures that converting LDCT to NDCT to LDCT returns close to the original
+                                LDCT (like CycleGAN).</li>
+                            <li><strong>Discriminator:</strong> Judges whether an image is a real NDCT or generated by the forward generator.
+                            </li>
+                            <li><strong>Loss Function:</strong> Combines adversarial loss + cycle-consistency loss + pixel-level loss.</li>
+                            <li><strong>Architecture Style:</strong> Both generators are CNN-based, with residual connections to better preserve
+                                structures.</li>
+                            <li><strong>Strength:</strong> Reduces hallucinations and ensures stability by learning both directions (LDCT ↔
+                                NDCT).</li>
+                        </ul>
+
+                
+                        
+                    </div>
+                </div>
+            </div>
+
+            <!-- DU-GAN -->
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="duganHeading">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#duganCollapse">
+                        3. DU-GAN (Dual-domain U-Net Discriminators)
+                    </button>
+                </h2>
+                <div id="duganCollapse" class="accordion-collapse collapse" data-bs-parent="#ganAccordion">
+                    <div class="accordion-body">
+                        <div class="audio text-center">
+                            <audio controls>
+                                <source src="audio/dugan_method.m4a" type="audio/mpeg">
+                            </audio>
+                        </div>
+                        <h5>Core Concept</h5>
+                        <p>Two discriminators: image domain for structure and gradient domain for edges, improving
+                            realism.</p>
+
+                        <h5>Architecture</h5>
+                        <img src="images/du_gan_architecture.png" alt="DU-GAN Diagram" style="max-width: 800px;display: block; margin: 0 auto;">
+                        <p style="text-align: center;"><strong>Architecture of DU-GAN</strong></p>
+                        <ul>
+                            <li><strong>Generator:</strong> Standard CNN-based denoiser.</li>
+                            <li>
+                                <strong>Dual-Domain Discriminators:</strong> Two discriminators are used , one in the image domain
+                                and one in the frequency domain (Fourier space).
+                            </li>
+                            <li>
+                                <strong>U-Net Based Discriminators:</strong> Unlike simple CNNs, discriminators here are U-Nets,
+                                which allow patch-level discrimination and preserve both local and global details.
+                            </li>
+                            <li>
+                                <strong>Loss Function:</strong> Adversarial loss from both domains + perceptual losses.
+                            </li>
+                            <li>
+                                <strong>Training Strategy:</strong> Generator learns to fool both discriminators simultaneously,
+                                improving realism in both spatial texture and frequency details.
+                            </li>
+                            <li>
+                                <strong>Strength:</strong> Reduces over-smoothing and preserves fine structures, since
+                                frequency-domain checks prevent loss of high-frequency details.
+                            </li>
+                        </ul>
+
+                        
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
